@@ -6,7 +6,7 @@ import { PROMPTS, CATEGORIES, filterPrompts } from '../src/data/prompts.js';
 import { createServer } from '../server.mjs';
 
 test('all prompts are complete, unique, categorized and ready to paste', () => {
-  assert.equal(PROMPTS.length, 18);
+  assert.equal(PROMPTS.length, 24);
   assert.equal(new Set(PROMPTS.map(item => item.id)).size, PROMPTS.length);
   for (const category of CATEGORIES) assert.ok(PROMPTS.some(item => item.category === category));
   for (const item of PROMPTS) {
@@ -25,6 +25,18 @@ test('search supports category intersection, whitespace, case and empty results'
   assert.equal(filterPrompts('FB', '帶看跟進').length, 0);
   assert.equal(filterPrompts('不存在測試字串xyz').length, 0);
   assert.ok(filterPrompts('LINE 硬性').some(item => item.id === 'showing-followup'));
+});
+
+test('assessment cards include an answer, scoring and a requested reference response', () => {
+  const assessments = filterPrompts('', '房仲考核');
+  assert.equal(assessments.length, 6);
+  for (const { body } of assessments) {
+    assert.match(body, /【考核情境】[\s\S]+【模擬作答】[\s\S]+【評分標準】/);
+    const [, rubric] = body.split('【評分標準】');
+    assert.equal([...rubric.matchAll(/^- /gm)].length, 4);
+    assert.match(rubric, /總分 100 分/);
+    assert.match(rubric, /參考作答請/);
+  }
 });
 
 test('public server serves the application but has no generation or upload endpoints', async t => {
