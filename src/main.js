@@ -81,13 +81,13 @@ function createCard(item) {
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'copy-button';
-  copy.setAttribute('aria-label', `複製提示詞：${item.title}`);
-  copy.textContent = '複製提示詞';
+  copy.setAttribute('aria-label', `複製示範提示詞：${item.title}`);
+  copy.textContent = '複製示範提示詞';
   expand.addEventListener('click', () => setExpanded(item, article, expand, !expanded.has(item.id)));
   copy.addEventListener('click', async () => {
     const ok = await copyText(item.body);
     if (ok) {
-      showToast('已複製提示詞，貼到你慣用的 AI 就能開始。');
+      showToast('已複製示範提示詞，貼到 AI 送出就能試跑。');
     } else {
       setExpanded(item, article, expand, true);
       content.focus();
@@ -104,7 +104,7 @@ function createCard(item) {
 function renderResults() {
   const items = filterPrompts(search.value, category);
   grid.replaceChildren(...items.map(createCard));
-  resultCount.textContent = `共 ${items.length} 組提示詞`;
+  resultCount.textContent = `共 ${items.length} 組示範提示詞`;
   emptyState.hidden = items.length !== 0;
   for (const button of categories.children) {
     button.setAttribute('aria-pressed', String(button.dataset.category === category));

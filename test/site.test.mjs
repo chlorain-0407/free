@@ -6,13 +6,15 @@ import { PROMPTS, CATEGORIES, filterPrompts } from '../src/data/prompts.js';
 import { createServer } from '../server.mjs';
 
 test('all prompts are complete, unique, categorized and ready to paste', () => {
+  assert.equal(PROMPTS.length, 18);
   assert.equal(new Set(PROMPTS.map(item => item.id)).size, PROMPTS.length);
   for (const category of CATEGORIES) assert.ok(PROMPTS.some(item => item.category === category));
   for (const item of PROMPTS) {
     assert.ok(item.title && item.summary && item.body.length > 100);
-    assert.match(item.body, /\[[^\]]+\]/);
+    assert.doesNotMatch(item.body, /\[[^\]]+\]/);
     assert.ok(CATEGORIES.includes(item.category));
     assert.match(item.body, /【共同要求】/);
+    assert.match(item.body, /虛構演練/);
   }
 });
 
@@ -50,4 +52,6 @@ test('public app contains no upload input or remote generation request', async (
   assert.doesNotMatch(html, /type=["']file["']/i);
   assert.doesNotMatch(script, /fetch\(|XMLHttpRequest|FileReader|\/api\//);
   assert.match(html, /lang="zh-Hant"/);
+  assert.match(html, /案例均為虛構，可直接複製試跑/);
+  assert.doesNotMatch(html, /方括號/);
 });
