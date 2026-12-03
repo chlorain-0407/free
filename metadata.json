@@ -1,6 +1,6 @@
 {
   "name": "房仲 AI 提示詞工作站",
-  "description": "18 組填好案例的台灣房仲示範提示詞，挑選情境、一鍵複製，貼到對話式 AI 即可試跑。",
+  "description": "18 組台灣房仲實用提示詞。依卡片清單準備資料，將提示詞與資料貼到 AI 取得成果。",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

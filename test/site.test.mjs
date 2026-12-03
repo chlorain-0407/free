@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { PROMPTS, CATEGORIES, filterPrompts } from '../src/data/prompts.js';
 import { createServer } from '../server.mjs';
 
-test('all prompts are complete, unique, categorized and ready to paste', () => {
+test('all prompts collect user materials and request a defined deliverable', () => {
   assert.equal(PROMPTS.length, 18);
   assert.equal(new Set(PROMPTS.map(item => item.id)).size, PROMPTS.length);
   for (const category of CATEGORIES) assert.ok(PROMPTS.some(item => item.category === category));
@@ -13,8 +13,11 @@ test('all prompts are complete, unique, categorized and ready to paste', () => {
     assert.ok(item.title && item.summary && item.body.length > 100);
     assert.doesNotMatch(item.body, /\[[^\]]+\]/);
     assert.ok(CATEGORIES.includes(item.category));
-    assert.match(item.body, /【共同要求】/);
-    assert.match(item.body, /虛構演練/);
+    assert.match(item.materials, /^需要提供：.+\n選填：.+$/);
+    assert.ok(item.body.includes(item.materials));
+    assert.match(item.body, /【資料收集】[\s\S]+【交付成果】/);
+    assert.match(item.body, /資料足夠就直接交付成果/);
+    assert.doesNotMatch(item.body, /虛構演練|示範人物|模擬照片/);
   }
 });
 
@@ -52,6 +55,7 @@ test('public app contains no upload input or remote generation request', async (
   assert.doesNotMatch(html, /type=["']file["']/i);
   assert.doesNotMatch(script, /fetch\(|XMLHttpRequest|FileReader|\/api\//);
   assert.match(html, /lang="zh-Hant"/);
-  assert.match(html, /案例均為虛構，可直接複製試跑/);
+  assert.match(html, /依卡片清單準備資料或照片/);
+  assert.match(script, /preview\.textContent = item\.materials/);
   assert.doesNotMatch(html, /方括號/);
 });
